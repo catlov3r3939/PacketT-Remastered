@@ -1,0 +1,9 @@
+# CMake-generated build tree and compiled objects
+/build/
+*.o
+
+# Local debug binaries and transfer-test output
+/debug/packett
+/debug/packett-debug
+/debug/*.log
+/debug/*-test.txt
