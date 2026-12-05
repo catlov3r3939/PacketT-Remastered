@@ -1,10 +1,11 @@
-#include "secondary.hpp"
+#include "../include/secondary.hpp"
 #include <unistd.h>
 #include <filesystem>
 #include <chrono>
 #include <thread>
 #include <iostream>
 #include <atomic>
+#include <iomanip>
 
 namespace fs = std::filesystem;
 
@@ -20,6 +21,8 @@ int main() {
             std::cout << "Device not found.\n";
             return -1;
         }
+
+        std::cout << "\nDevice was found and is connected.\n";
 
         // Device is now found and connected.
 
@@ -78,13 +81,15 @@ int main() {
         std::cout << "\nWhere would you like to save file?\n>> ";
         std::string path = input();
 
-        if (path.empty() || !fs::exists(path)) {
+        if (path.empty()) {
             return -1;
         }
 
         std::string label = askForLabel();
 
         int sock_fd = adv(label);
+
+        std::cout << "\nConnected! Wait for sender to start...\n";
 
         if (sock_fd < 0) {
             std::cout << "Failed to connect to sender.\n";
@@ -117,12 +122,14 @@ int main() {
         std::atomic<uint64_t> received(0);
         std::atomic<bool> yesno(true);
 
+        std::chrono::steady_clock::time_point elapsed = std::chrono::steady_clock::now();
+
         std::thread t([&]() {
             while (yesno.load()) {
                 clearTerminal();
 
                 float percentage = received / static_cast<float>(fileSize) * 100.0f;
-                std::cout << "In Progress... " << percentage << "% [";
+                std::cout << "In Progress... " << std::fixed << std::setprecision(1) << percentage << "% [";
 
                 int progressBarWidth = 15;
                 int pos = static_cast<int>(progressBarWidth * (percentage / 100.0f));
@@ -135,7 +142,13 @@ int main() {
                         std::cout << "-";
                     }
                 }
-                std::cout << "]" << std::flush;
+                std::cout << "]\n";
+
+                double elapsedTime = std::chrono::duration<double>(std::chrono::steady_clock::now() - elapsed).count();
+
+                double mbs = received.load() / elapsedTime / 1'000'000;
+                
+                std::cout << std::fixed << std::setprecision(1) << mbs << " MB/s of transfer speed.\n" << std::flush;
 
                 std::this_thread::sleep_for(std::chrono::milliseconds(100));
             }

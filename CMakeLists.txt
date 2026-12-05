@@ -5,13 +5,14 @@ project(PacketT LANGUAGES CXX)
 find_package(Threads REQUIRED)
 
 set(PACKETT_SOURCES
-    main.cpp
-    secondary.cpp
+    src/main.cpp
+    src/secondary.cpp
 )
 
 function(add_packet_t_variant target optimization)
     add_executable(${target} ${PACKETT_SOURCES})
     target_compile_features(${target} PRIVATE cxx_std_17)
+    target_include_directories(${target} PRIVATE include)
     target_compile_options(${target} PRIVATE -Wall -Wextra ${optimization})
     target_link_libraries(${target} PRIVATE Threads::Threads)
 endfunction()

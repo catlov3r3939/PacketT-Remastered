@@ -98,6 +98,8 @@ enum class FileExtension : std::uint8_t {
     O
 };
 
+std::string shortPathintoFull(const std::string& text);
+
 inline FileExtension fileExtensionFromString(std::string extension) {
     if (!extension.empty() && extension.front() == '.') {
         extension.erase(extension.begin());

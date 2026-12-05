@@ -11,6 +11,23 @@
 
 namespace fs = std::filesystem;
 
+std::string shortPathintoFull(const std::string& text) {
+    if (text != "~" && (text.size() < 2 || text[0] != '~' || text[1] != '/')) {
+	    return text;
+    }
+
+    const char* homePath = std::getenv("HOME");
+    if (homePath == nullptr || *homePath == '\0') {
+	    return text;
+    }
+
+    if (text == "~") {
+	    return fs::path(homePath).string();
+    }
+
+    return (fs::path(homePath) / text.substr(2)).string();
+}
+
 void print(const std::string& str) {
     printf("%s\n", str.c_str());
 }
@@ -213,8 +230,13 @@ int findDevice(const std::string& name) {
 }
 
 std::optional<std::fstream> openFile(const std::string& path, std::ios_base::openmode flags) {
+    if (path.empty())
+        return std::nullopt;
+
+    std::string cleanPath = shortPathintoFull(path);
+
     std::fstream file;
-    file.open(path, flags);
+    file.open(cleanPath, flags);
 
     if (!file.is_open()) {
         return std::nullopt;
@@ -242,11 +264,11 @@ int moveReadPointer(std::fstream& file, size_t offset, const std::string& path) 
 }
 
 uint64_t getFileSize(const std::string& path) {
-    if (!fs::exists(path)) {
+    if (!fs::exists(shortPathintoFull(path))) {
         return -1; // File does not exist
     }
 
-    return static_cast<uint64_t>(fs::file_size(path));
+    return static_cast<uint64_t>(fs::file_size(shortPathintoFull(path)));
 }
 
 fs::path askUserPath() {
